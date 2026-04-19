@@ -81,7 +81,7 @@ export default function CalendarTab() {
   const selectedDate = selectedKey ? new Date(selectedKey + 'T00:00:00') : null;
 
   return (
-    <View style={{ flex: 1, backgroundColor: 'transparent' }}>
+    <View style={{ flex: 1, backgroundColor: theme.colors.bg }}>
       <SafeAreaView edges={['top']} style={{ backgroundColor: '#8B1515' }}>
         <LinearGradient colors={['#8B1515', '#630B0B']} style={styles.header}>
           <Text style={styles.brand}>🪷 {tr(lang, 'calendar')}</Text>
