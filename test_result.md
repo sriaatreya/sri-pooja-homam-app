@@ -129,6 +129,18 @@ frontend:
           agent: "main"
           comment: "Added expo-notifications + expo-device. Registers token after login, saves via POST /api/users/push-token. Handles tap response in _layout. No-op on web (cannot be tested via playwright). Needs physical-device testing in Expo Go."
 
+  - task: "Traditional temple-themed background (all tabs)"
+    implemented: true
+    working: true
+    file: "frontend/src/components/TraditionalBackground.tsx, frontend/app/(tabs)/_layout.tsx + all 6 tab screens"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "main"
+          comment: "New TraditionalBackground component using react-native-svg: warm cream gradient base (FDF5E4 → F7E9CF) + seamless 8-petal mandala tile in gold (8% opacity) + 4 corner lotus medallions with 12-petals. Rendered once at (tabs)/_layout.tsx as absolute-positioned SVG behind the Tabs component; all 6 tab containers set to transparent so pattern shows through. Verified on Home/Temples/Calendar/Profile — content remains fully readable, no performance hit, crisp on every DPR (vector-based)."
+
   - task: "Agora live broadcasting (tokens + scaffolding)"
     implemented: true
     working: true

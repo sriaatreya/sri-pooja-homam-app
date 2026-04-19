@@ -250,7 +250,7 @@ function CategoryCard({ icon, title, subtitle, color, onPress }: any) {
 }
 
 const styles: any = StyleSheet.create({
-  container: { flex: 1, backgroundColor: theme.colors.bg },
+  container: { flex: 1, backgroundColor: 'transparent' },
   headerBg: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 22, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
   headerRow: { flexDirection: 'row', alignItems: 'center' },
   greet: { color: 'rgba(255,255,255,0.75)', fontSize: 13 },

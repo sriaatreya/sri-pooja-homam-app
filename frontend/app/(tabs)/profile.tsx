@@ -237,7 +237,7 @@ function MenuItem({ icon, label, onPress, testID }: any) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: theme.colors.bg },
+  container: { flex: 1, backgroundColor: 'transparent' },
   header: {
     alignItems: 'center', paddingTop: 20, paddingBottom: 30,
     borderBottomLeftRadius: 30, borderBottomRightRadius: 30,

@@ -136,7 +136,7 @@ export default function Live() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: theme.colors.bg },
+  container: { flex: 1, backgroundColor: 'transparent' },
   header: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 18, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 },
   title: { color: '#fff', fontSize: 26, fontWeight: '700' },
   sub: { color: 'rgba(255,255,255,0.75)', fontSize: 13, marginTop: 2 },

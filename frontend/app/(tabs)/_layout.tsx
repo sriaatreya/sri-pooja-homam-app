@@ -2,7 +2,8 @@ import { Tabs, Redirect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../src/context/AuthContext';
 import { theme } from '../../src/constants/theme';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
+import TraditionalBackground from '../../src/components/TraditionalBackground';
 
 export default function TabsLayout() {
   const { user, loading } = useAuth();
@@ -10,21 +11,24 @@ export default function TabsLayout() {
   if (!user) return <Redirect href="/(auth)/login" />;
 
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: theme.colors.primary,
-        tabBarInactiveTintColor: theme.colors.textMuted,
-        tabBarStyle: {
-          backgroundColor: '#fff',
-          borderTopColor: theme.colors.border,
-          height: 68,
-          paddingTop: 6,
-          paddingBottom: 10,
-        },
-        tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
-      }}
-    >
+    <View style={{ flex: 1 }}>
+      <TraditionalBackground />
+      <Tabs
+        screenOptions={{
+          headerShown: false,
+          tabBarActiveTintColor: theme.colors.primary,
+          tabBarInactiveTintColor: theme.colors.textMuted,
+          sceneStyle: { backgroundColor: 'transparent' },
+          tabBarStyle: {
+            backgroundColor: '#fff',
+            borderTopColor: theme.colors.border,
+            height: 68,
+            paddingTop: 6,
+            paddingBottom: 10,
+          },
+          tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
+        }}
+      >
       <Tabs.Screen
         name="index"
         options={{
@@ -72,7 +76,8 @@ export default function TabsLayout() {
           tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? 'person-circle' : 'person-circle-outline'} size={26} color={color} />,
         }}
       />
-    </Tabs>
+      </Tabs>
+    </View>
   );
 }
 
