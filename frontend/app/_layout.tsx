@@ -38,6 +38,7 @@ export default function RootLayout() {
             <Stack.Screen name="temple/[id]" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="book-pooja/[id]" options={{ animation: 'slide_from_bottom', presentation: 'modal' }} />
             <Stack.Screen name="live-stream/[id]" options={{ animation: 'slide_from_bottom' }} />
+            <Stack.Screen name="live-broadcast/[id]" options={{ animation: 'slide_from_bottom' }} />
             <Stack.Screen name="admin" options={{ animation: 'slide_from_right' }} />
           </Stack>
         </AuthProvider>

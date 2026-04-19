@@ -104,6 +104,13 @@ export default function ManageLiveStreams() {
               </View>
             </View>
             <View style={{ gap: 6 }}>
+              <TouchableOpacity
+                testID={`smg-golive-${item.id}`}
+                onPress={() => router.push(`/live-broadcast/${item.id}`)}
+                style={[styles.actEdit, { backgroundColor: '#FFEBEE', borderColor: '#FFCDD2' }]}
+              >
+                <Ionicons name="radio" size={14} color={theme.colors.danger} />
+              </TouchableOpacity>
               <TouchableOpacity testID={`smg-edit-${item.id}`} onPress={() => openEdit(item)} style={styles.actEdit}>
                 <Ionicons name="pencil" size={14} color={theme.colors.primary} />
               </TouchableOpacity>

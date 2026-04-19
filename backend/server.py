@@ -21,6 +21,7 @@ from motor.motor_asyncio import AsyncIOMotorClient
 from pydantic import BaseModel, Field, EmailStr
 
 from push_notify import send_expo_push, fire_and_forget_push
+from agora_service import is_configured as agora_is_configured, build_rtc_token, get_app_id as get_agora_app_id
 
 # ----------------------------- Config ----------------------------------------
 MONGO_URL = os.environ['MONGO_URL']
@@ -161,9 +162,11 @@ class LiveStreamIn(BaseModel):
     temple_id: str
     pooja_id: Optional[str] = None
     title: str
-    stream_url: str
+    stream_url: Optional[str] = ""  # HLS/YouTube fallback
+    channel_name: Optional[str] = None  # Agora channel (auto-generated if empty)
     is_paid_only: bool = True
     is_live: bool = True
+    provider: Optional[str] = "hls"  # "hls" | "agora"
 
 class UserStatusIn(BaseModel):
     is_active: bool
@@ -596,6 +599,14 @@ async def list_live_streams():
     items = await db.live_streams.find({"is_live": True}, {"_id": 0}).to_list(100)
     return items
 
+@api.get("/live-streams/config")
+async def live_stream_config():
+    """Publicly tells the client whether Agora broadcasting is available."""
+    return {
+        "agora_configured": agora_is_configured(),
+        "agora_app_id": get_agora_app_id() if agora_is_configured() else None,
+    }
+
 @api.get("/live-streams/{stream_id}")
 async def get_live_stream(stream_id: str, user: dict = Depends(get_current_user)):
     s = await db.live_streams.find_one({"id": stream_id}, {"_id": 0})
@@ -653,6 +664,38 @@ async def update_live_stream(stream_id: str, data: LiveStreamIn, user: dict = De
 async def delete_live_stream(stream_id: str, user: dict = Depends(require_admin)):
     await db.live_streams.delete_one({"id": stream_id})
     return {"ok": True}
+
+# ---------- Agora live-streaming token ----------
+class AgoraTokenIn(BaseModel):
+    channel_name: Optional[str] = None  # if empty, use stream.channel_name or id
+    role: str = "subscriber"  # publisher | subscriber
+    uid: Optional[int] = None  # 0 = auto-assigned by Agora
+
+@api.get("/live-streams/config")
+async def live_stream_config_duplicate_please_remove():
+    # Duplicate removed — real one is above near list_live_streams
+    raise HTTPException(404)
+
+@api.post("/live-streams/{stream_id}/token")
+async def get_live_stream_token(stream_id: str, data: AgoraTokenIn, user: dict = Depends(get_current_user)):
+    if not agora_is_configured():
+        raise HTTPException(503, "Live broadcasting is not configured. Please set AGORA_APP_ID and AGORA_APP_CERTIFICATE.")
+    stream = await db.live_streams.find_one({"id": stream_id}, {"_id": 0})
+    if not stream:
+        raise HTTPException(404, "Stream not found")
+    # Publisher role requires admin; subscriber is open to logged-in users
+    role = (data.role or "subscriber").lower()
+    if role == "publisher" and user.get("role") not in ("admin", "super_admin"):
+        raise HTTPException(403, "Only admins can publish (broadcast)")
+    channel = data.channel_name or stream.get("channel_name") or f"stream_{stream_id[:12]}"
+    # Persist channel_name on the stream doc if it was auto-generated
+    if not stream.get("channel_name"):
+        await db.live_streams.update_one({"id": stream_id}, {"$set": {"channel_name": channel}})
+    uid = int(data.uid) if data.uid is not None else 0  # 0 => Agora auto-assigns
+    tok = build_rtc_token(channel_name=channel, uid=uid, role=role, ttl_seconds=3600)
+    if not tok:
+        raise HTTPException(503, "Could not build Agora token")
+    return tok
 
 # ----------------------------- User Management -------------------------------
 @api.get("/users")

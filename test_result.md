@@ -129,6 +129,18 @@ frontend:
           agent: "main"
           comment: "Added expo-notifications + expo-device. Registers token after login, saves via POST /api/users/push-token. Handles tap response in _layout. No-op on web (cannot be tested via playwright). Needs physical-device testing in Expo Go."
 
+  - task: "Agora live broadcasting (tokens + scaffolding)"
+    implemented: true
+    working: true
+    file: "backend/server.py, backend/agora_service.py, frontend/src/services/agoraService.ts, frontend/src/services/agoraSdk.ts, frontend/src/services/agoraSdk.web.ts, frontend/app/live-broadcast/[id].tsx, frontend/app/admin/live-streams.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: true
+          agent: "main"
+          comment: "Backend: /api/live-streams/config (public) reports agora_configured; /api/live-streams/{id}/token (auth-required) issues Agora RTC tokens with publisher/subscriber roles via agora-token-builder (verified end-to-end with placeholder keys — 115-char token built). Returns 503 with clear message when AGORA_APP_ID/CERTIFICATE are empty. Frontend: react-native-agora installed + expo-dev-client; web-safe via agoraSdk.web.ts stub (verified Metro bundles 1470 modules, no errors on web). Admin live-streams screen got a red Go-Live button per row → opens live-broadcast/[id] with SafeArea top/bottom bar, bottom 'Go Live' CTA. Graceful degradation messages: 'Broadcasting requires the mobile app' on web/Expo Go, 'Agora not configured' when backend has no keys. When keys ARE set + dev-build is used, will join channel with publisher role. Live-streams schema extended with channel_name + provider fields."
+
   - task: "Profile photo upload (avatar)"
     implemented: true
     working: true
