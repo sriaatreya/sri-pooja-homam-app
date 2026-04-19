@@ -19,7 +19,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#8B1515"
+        "backgroundColor": "#630B0B"
       },
       "edgeToEdgeEnabled": true,
       "permissions": [
@@ -41,9 +41,9 @@
         "expo-splash-screen",
         {
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 200,
+          "imageWidth": 220,
           "resizeMode": "contain",
-          "backgroundColor": "#8B1515"
+          "backgroundColor": "#630B0B"
         }
       ],
       [

@@ -1,0 +1,38 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.15, pytest-9.0.3, pluggy-1.6.0 -- /root/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /app/backend
+plugins: anyio-4.13.0
+collecting ... collected 28 items
+
+tests/test_api.py::TestHealth::test_api_root PASSED                      [  3%]
+tests/test_api.py::TestAuth::test_01_super_admin_login PASSED            [  7%]
+tests/test_api.py::TestAuth::test_02_devotee_register PASSED             [ 10%]
+tests/test_api.py::TestAuth::test_03_devotee_verify_otp PASSED           [ 14%]
+tests/test_api.py::TestAuth::test_04_auth_me_devotee PASSED              [ 17%]
+tests/test_api.py::TestAuth::test_05_auth_me_admin PASSED                [ 21%]
+tests/test_api.py::TestTemples::test_01_list_temples_public PASSED       [ 25%]
+tests/test_api.py::TestTemples::test_02_get_temple_detail PASSED         [ 28%]
+tests/test_api.py::TestTemples::test_03_create_temple_as_admin PASSED    [ 32%]
+tests/test_api.py::TestPoojas::test_01_list_poojas_by_temple PASSED      [ 35%]
+tests/test_api.py::TestPoojas::test_02_get_pooja_detail PASSED           [ 39%]
+tests/test_api.py::TestPoojas::test_03_create_pooja_as_admin PASSED      [ 42%]
+tests/test_api.py::TestBookings::test_01_create_booking_as_devotee PASSED [ 46%]
+tests/test_api.py::TestBookings::test_02_confirm_payment_mocked PASSED   [ 50%]
+tests/test_api.py::TestBookings::test_03_get_my_bookings PASSED          [ 53%]
+tests/test_api.py::TestBookings::test_04_admin_list_all_bookings PASSED  [ 57%]
+tests/test_api.py::TestVideos::test_01_list_videos_public PASSED         [ 60%]
+tests/test_api.py::TestVideos::test_02_create_video_as_admin PASSED      [ 64%]
+tests/test_api.py::TestLiveStreams::test_01_list_live_streams_public PASSED [ 67%]
+tests/test_api.py::TestLiveStreams::test_02_access_live_stream_with_paid_booking PASSED [ 71%]
+tests/test_api.py::TestLiveStreams::test_03_create_live_stream_as_admin PASSED [ 75%]
+tests/test_api.py::TestLiveStreams::test_04_unpaid_devotee_blocked_from_paid_stream PASSED [ 78%]
+tests/test_api.py::TestUserManagement::test_01_list_users_as_admin PASSED [ 82%]
+tests/test_api.py::TestUserManagement::test_02_deactivate_devotee PASSED [ 85%]
+tests/test_api.py::TestUserManagement::test_03_deactivated_devotee_blocked PASSED [ 89%]
+tests/test_api.py::TestUserManagement::test_04_reactivate_devotee PASSED [ 92%]
+tests/test_api.py::TestAdminStats::test_01_get_admin_stats PASSED        [ 96%]
+tests/test_api.py::TestCleanup::test_cleanup PASSED                      [100%]
+
+------- generated xml file: /app/test_reports/pytest/pytest_results.xml --------
+============================== 28 passed in 4.59s ==============================
