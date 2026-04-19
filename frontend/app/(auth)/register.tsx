@@ -4,6 +4,7 @@ import {
   KeyboardAvoidingView, Platform, Alert, ActivityIndicator,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useSafeBack } from '../../src/hooks/useSafeBack';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -12,6 +13,7 @@ import { theme } from '../../src/constants/theme';
 
 export default function Register() {
   const router = useRouter();
+  const safeBack = useSafeBack();
   const [form, setForm] = useState({
     full_name: '', mobile: '', email: '', address: '', city: '', pincode: '', password: '',
   });
@@ -63,7 +65,7 @@ export default function Register() {
       <SafeAreaView style={{ flex: 1 }}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
           <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-            <TouchableOpacity testID="register-back-btn" onPress={() => router.back()} style={styles.back}>
+            <TouchableOpacity testID="register-back-btn" onPress={() => safeBack('/(auth)/login')} style={styles.back} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
               <Ionicons name="chevron-back" size={24} color="#FDFBF7" />
               <Text style={styles.backText}>Back</Text>
             </TouchableOpacity>

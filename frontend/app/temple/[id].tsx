@@ -3,6 +3,7 @@ import {
   View, Text, StyleSheet, ScrollView, Image, TouchableOpacity, ActivityIndicator,
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
+import { useSafeBack } from '../../src/hooks/useSafeBack';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -12,6 +13,7 @@ import { theme } from '../../src/constants/theme';
 export default function TempleDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const safeBack = useSafeBack();
   const [temple, setTemple] = useState<any>(null);
   const [poojas, setPoojas] = useState<any[]>([]);
   const [filter, setFilter] = useState<'all' | 'pooja' | 'homam'>('all');
@@ -46,7 +48,7 @@ export default function TempleDetail() {
           <Image source={{ uri: temple.banner }} style={styles.banner} />
           <LinearGradient colors={['rgba(0,0,0,0.3)', 'transparent', 'rgba(45,27,25,0.9)']} style={StyleSheet.absoluteFill} />
           <SafeAreaView style={styles.bannerSafe} edges={['top']}>
-            <TouchableOpacity testID="temple-back-btn" onPress={() => router.back()} style={styles.backBtn}>
+            <TouchableOpacity testID="temple-back-btn" onPress={() => safeBack('/(tabs)/temples')} style={styles.backBtn} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
               <Ionicons name="chevron-back" size={24} color="#fff" />
             </TouchableOpacity>
           </SafeAreaView>

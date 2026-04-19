@@ -3,6 +3,7 @@ import {
   View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput, Alert,
 } from 'react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
+import { useSafeBack } from '../../src/hooks/useSafeBack';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -11,6 +12,7 @@ import { theme } from '../../src/constants/theme';
 
 export default function ManageUsers() {
   const router = useRouter();
+  const safeBack = useSafeBack();
   const [items, setItems] = useState<any[]>([]);
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState<'all' | 'devotee' | 'admin'>('all');
@@ -75,7 +77,7 @@ export default function ManageUsers() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.bg }} edges={['top']}>
       <LinearGradient colors={['#8B1515', '#630B0B']} style={styles.header}>
-        <TouchableOpacity testID="umg-back" onPress={() => router.back()} style={styles.back}>
+        <TouchableOpacity testID="umg-back" onPress={() => safeBack('/admin')} style={styles.back}>
           <Ionicons name="chevron-back" size={24} color="#fff" />
         </TouchableOpacity>
         <Text style={styles.title}>Manage Users</Text>

@@ -1,10 +1,31 @@
-import { Stack } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { useEffect, useRef } from 'react';
+import * as Notifications from 'expo-notifications';
 import { AuthProvider } from '../src/context/AuthContext';
 
 export default function RootLayout() {
+  const router = useRouter();
+  const respRef = useRef<any>(null);
+
+  useEffect(() => {
+    // Handle notification tap — deep link to the URL inside notification data
+    respRef.current = Notifications.addNotificationResponseReceivedListener((response) => {
+      try {
+        const url = response?.notification?.request?.content?.data?.url;
+        if (typeof url === 'string' && url.length > 0) {
+          // @ts-ignore expo-router dynamic route
+          router.push(url);
+        }
+      } catch {}
+    });
+    return () => {
+      try { respRef.current?.remove?.(); } catch {}
+    };
+  }, [router]);
+
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>

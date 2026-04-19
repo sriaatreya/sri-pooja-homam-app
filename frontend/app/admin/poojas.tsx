@@ -4,6 +4,7 @@ import {
   Modal, Alert, ScrollView, KeyboardAvoidingView, Platform, Image,
 } from 'react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
+import { useSafeBack } from '../../src/hooks/useSafeBack';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -14,6 +15,7 @@ const EMPTY = { temple_id: '', name: '', type: 'pooja', description: '', price: 
 
 export default function ManagePoojas() {
   const router = useRouter();
+  const safeBack = useSafeBack();
   const [items, setItems] = useState<any[]>([]);
   const [temples, setTemples] = useState<any[]>([]);
   const [modal, setModal] = useState(false);
@@ -80,7 +82,7 @@ export default function ManagePoojas() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.bg }} edges={['top']}>
       <LinearGradient colors={['#8B1515', '#630B0B']} style={styles.header}>
-        <TouchableOpacity testID="pmg-back" onPress={() => router.back()} style={styles.back}>
+        <TouchableOpacity testID="pmg-back" onPress={() => safeBack('/admin')} style={styles.back}>
           <Ionicons name="chevron-back" size={24} color="#fff" />
         </TouchableOpacity>
         <Text style={styles.title}>Poojas & Homams</Text>
@@ -119,9 +121,9 @@ export default function ManagePoojas() {
         <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.bg }}>
           <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
             <View style={styles.mhead}>
-              <TouchableOpacity onPress={() => setModal(false)}><Ionicons name="close" size={26} color={theme.colors.text} /></TouchableOpacity>
+              <TouchableOpacity testID="pmg-modal-close" onPress={() => setModal(false)} style={styles.mcloseBtn} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}><Ionicons name="close" size={26} color={theme.colors.text} /></TouchableOpacity>
               <Text style={styles.mtitle}>{editing ? 'Edit Pooja' : 'New Pooja/Homam'}</Text>
-              <TouchableOpacity testID="pmg-save-btn" onPress={save}><Text style={styles.msave}>Save</Text></TouchableOpacity>
+              <TouchableOpacity testID="pmg-save-btn" onPress={save} style={styles.mcloseBtn} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}><Text style={styles.msave}>Save</Text></TouchableOpacity>
             </View>
             <ScrollView contentContainerStyle={{ padding: 20, gap: 12 }}>
               <Text style={styles.flabel}>Temple</Text>
@@ -185,6 +187,7 @@ const styles = StyleSheet.create({
   actEdit: { backgroundColor: '#FFEBEE', padding: 8, borderRadius: 8 },
 
   mhead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 16, borderBottomWidth: 1, borderBottomColor: theme.colors.border },
+  mcloseBtn: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   mtitle: { fontSize: 17, fontWeight: '700', color: theme.colors.text },
   msave: { color: theme.colors.primary, fontWeight: '700', fontSize: 15 },
   flabel: { fontSize: 11, fontWeight: '800', color: theme.colors.textMuted, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 4 },

@@ -4,6 +4,7 @@ import {
   Modal, Alert, ScrollView, KeyboardAvoidingView, Platform, Image,
 } from 'react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
+import { useSafeBack } from '../../src/hooks/useSafeBack';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -14,6 +15,7 @@ const EMPTY = { temple_id: null, title: '', caption: '', video_url: '', thumbnai
 
 export default function ManageVideos() {
   const router = useRouter();
+  const safeBack = useSafeBack();
   const [items, setItems] = useState<any[]>([]);
   const [temples, setTemples] = useState<any[]>([]);
   const [modal, setModal] = useState(false);
@@ -67,7 +69,7 @@ export default function ManageVideos() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.bg }} edges={['top']}>
       <LinearGradient colors={['#8B1515', '#630B0B']} style={styles.header}>
-        <TouchableOpacity testID="vmg-back" onPress={() => router.back()} style={styles.back}>
+        <TouchableOpacity testID="vmg-back" onPress={() => safeBack('/admin')} style={styles.back}>
           <Ionicons name="chevron-back" size={24} color="#fff" />
         </TouchableOpacity>
         <Text style={styles.title}>Manage Videos</Text>
@@ -104,9 +106,9 @@ export default function ManageVideos() {
         <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.bg }}>
           <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
             <View style={styles.mhead}>
-              <TouchableOpacity onPress={() => setModal(false)}><Ionicons name="close" size={26} color={theme.colors.text} /></TouchableOpacity>
+              <TouchableOpacity testID="vmg-modal-close" onPress={() => setModal(false)} style={styles.mcloseBtn} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}><Ionicons name="close" size={26} color={theme.colors.text} /></TouchableOpacity>
               <Text style={styles.mtitle}>Upload Video</Text>
-              <TouchableOpacity testID="vmg-save-btn" onPress={save}><Text style={styles.msave}>Publish</Text></TouchableOpacity>
+              <TouchableOpacity testID="vmg-save-btn" onPress={save} style={styles.mcloseBtn} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}><Text style={styles.msave}>Publish</Text></TouchableOpacity>
             </View>
             <ScrollView contentContainerStyle={{ padding: 20, gap: 12 }}>
               <Text style={styles.flabel}>Temple (optional)</Text>
@@ -155,6 +157,7 @@ const styles = StyleSheet.create({
   delText: { fontSize: 11, color: theme.colors.danger, fontWeight: '600' },
 
   mhead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 16, borderBottomWidth: 1, borderBottomColor: theme.colors.border },
+  mcloseBtn: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   mtitle: { fontSize: 17, fontWeight: '700', color: theme.colors.text },
   msave: { color: theme.colors.primary, fontWeight: '700', fontSize: 15 },
   flabel: { fontSize: 11, fontWeight: '800', color: theme.colors.textMuted, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 4 },

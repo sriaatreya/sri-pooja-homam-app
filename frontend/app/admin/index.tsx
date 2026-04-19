@@ -3,6 +3,7 @@ import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity, RefreshControl,
 } from 'react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
+import { useSafeBack } from '../../src/hooks/useSafeBack';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -12,6 +13,7 @@ import { theme } from '../../src/constants/theme';
 
 export default function AdminDashboard() {
   const router = useRouter();
+  const safeBack = useSafeBack();
   const { user } = useAuth();
   const [stats, setStats] = useState<any>({});
   const [refreshing, setRefreshing] = useState(false);
@@ -40,7 +42,7 @@ export default function AdminDashboard() {
     <SafeAreaView style={styles.container} edges={['top']}>
       <LinearGradient colors={['#2D1B19', '#630B0B', '#8B1515']} style={styles.header}>
         <View style={styles.headerRow}>
-          <TouchableOpacity testID="admin-back-btn" onPress={() => router.back()} style={styles.backBtn}>
+          <TouchableOpacity testID="admin-back-btn" onPress={() => safeBack('/(tabs)/profile')} style={styles.backBtn}>
             <Ionicons name="chevron-back" size={24} color="#fff" />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Admin Panel</Text>

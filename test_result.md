@@ -101,3 +101,77 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+user_problem_statement: "Sri Pooja Homam - temple management app. Current focus: (1) verify Back/Cancel buttons work everywhere, (2) implement push notifications for booking confirmations, live stream starts, and pooja reminders, (3) provide Super Admin desktop URL."
+
+frontend:
+  - task: "Back & Modal close buttons (useSafeBack)"
+    implemented: true
+    working: true
+    file: "frontend/src/hooks/useSafeBack.ts + all admin/auth/detail screens"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "main"
+          comment: "Verified via screenshot playwright — /admin/temples back → /admin, /admin back → /profile, modal close on Edit Temple closes without navigation."
+
+  - task: "Push token registration on login (expo-notifications)"
+    implemented: true
+    working: "NA"
+    file: "frontend/src/services/notifications.ts, frontend/src/context/AuthContext.tsx, frontend/app/_layout.tsx, frontend/app.json"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: false
+    status_history:
+        - working: "NA"
+          agent: "main"
+          comment: "Added expo-notifications + expo-device. Registers token after login, saves via POST /api/users/push-token. Handles tap response in _layout. No-op on web (cannot be tested via playwright). Needs physical-device testing in Expo Go."
+
+backend:
+  - task: "Auth login + seeded super admin (/api/auth/login)"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "main"
+          comment: "Verified via curl — returns token for mobile 9999999999 / Admin@123."
+
+  - task: "Push token CRUD + send via Expo Push API"
+    implemented: true
+    working: true
+    file: "backend/server.py, backend/push_notify.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "main"
+          comment: "New endpoints: POST /api/users/push-token (upsert), DELETE /api/users/push-token, POST /api/users/push-test. Manually verified via curl — register/upsert works, delete works, test-push correctly reaches Expo service (got DeviceNotRegistered for fake token which proves end-to-end HTTP path). Hooks added: confirm_payment → push to user, create_live_stream/update_live_stream (is_live transition) → push to all. Needs retest: make sure existing bookings/live-stream endpoints still behave identically for all other fields; verify auth protection on new endpoints."
+        - working: true
+          agent: "testing"
+          comment: "Comprehensive backend test run (21/21 PASS) via /app/backend_test.py against http://localhost:8001/api. Covered: (1) Auth enforcement — POST/DELETE /users/push-token and POST /users/push-test all return 401 without Bearer. (2) Upsert behaviour — registering the same token twice both return {ok:true}; second distinct token also accepted. (3) POST /users/push-test with tokens returned {ok:true, sent, invalid, errors, total} shape exactly as spec; Expo responded with DeviceNotRegistered in errors for fake tokens — expected and counts as HTTP-path success. (4) POST /users/push-test with zero tokens returned {ok:false, sent:0, reason:'no tokens registered'}. (5) DELETE /users/push-token — 200 {ok:true}, idempotent on second call. (6) Booking regression — created booking + POST /bookings/confirm-payment returned status=confirmed, payment_status=paid, razorpay_payment_id set; fire-and-forget push did not block (response in ~0.00s) or 500 even though registered token is fake. (7) Live-stream regression — POST /live-streams with is_live=true succeeded and preserved all fields (id, title, stream_url, temple_id, is_live); PUT /live-streams/{id} toggling is_live false→true succeeded and preserved fields without raising. (8) Regression sanity — GET /auth/me, /temples, /poojas, /live-streams, /admin/stats all return 200 for admin. No regressions detected. Backend logs show Expo responses handled cleanly (only WARNING logs for fake tokens)."
+
+metadata:
+  created_by: "main_agent"
+  version: "1.1"
+  test_sequence: 2
+  run_ui: false
+
+test_plan:
+  current_focus:
+    - "Push notifications integration (expo-notifications + backend send)"
+  stuck_tasks: []
+  test_all: false
+  test_priority: "high_first"
+
+agent_communication:
+    - agent: "main"
+      message: "Back button fix verified with screenshots. Starting push notifications implementation next."
+    - agent: "testing"
+      message: "Backend push-notification + regression testing complete. 21/21 tests PASS via /app/backend_test.py against http://localhost:8001/api. All new endpoints (POST/DELETE /users/push-token, POST /users/push-test) work correctly with proper auth enforcement and upsert semantics. Booking confirm-payment and live-stream create/update fire pushes fire-and-forget without blocking or 500ing even when tokens are invalid (Expo returns DeviceNotRegistered as expected). No regressions on /auth/me, /temples, /poojas, /live-streams, /admin/stats. Backend is ready."

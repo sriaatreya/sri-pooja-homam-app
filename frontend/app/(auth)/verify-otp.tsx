@@ -4,6 +4,7 @@ import {
   KeyboardAvoidingView, Platform, Alert, ActivityIndicator,
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
+import { useSafeBack } from '../../src/hooks/useSafeBack';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -13,6 +14,7 @@ import { theme } from '../../src/constants/theme';
 
 export default function VerifyOtp() {
   const router = useRouter();
+  const safeBack = useSafeBack();
   const { mobile, otp_mock } = useLocalSearchParams<{ mobile: string; otp_mock: string }>();
   const { setSession } = useAuth();
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
@@ -57,7 +59,7 @@ export default function VerifyOtp() {
     <LinearGradient colors={['#8B1515', '#630B0B', '#2D1B19']} style={{ flex: 1 }}>
       <SafeAreaView style={{ flex: 1 }}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1, padding: 24 }}>
-          <TouchableOpacity testID="otp-back-btn" onPress={() => router.back()} style={styles.back}>
+          <TouchableOpacity testID="otp-back-btn" onPress={() => safeBack('/(auth)/register')} style={styles.back} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
             <Ionicons name="chevron-back" size={24} color="#FDFBF7" />
             <Text style={styles.backText}>Back</Text>
           </TouchableOpacity>

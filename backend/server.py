@@ -20,6 +20,8 @@ from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 from pydantic import BaseModel, Field, EmailStr
 
+from push_notify import send_expo_push, fire_and_forget_push
+
 # ----------------------------- Config ----------------------------------------
 MONGO_URL = os.environ['MONGO_URL']
 DB_NAME = os.environ['DB_NAME']
@@ -165,6 +167,17 @@ class LiveStreamIn(BaseModel):
 
 class UserStatusIn(BaseModel):
     is_active: bool
+
+class PushTokenIn(BaseModel):
+    token: str
+    platform: Optional[str] = "expo"
+
+class PushTokenDeleteIn(BaseModel):
+    token: str
+
+class TestPushIn(BaseModel):
+    title: Optional[str] = "🙏 Test Notification"
+    body: Optional[str] = "If you can read this, push is working."
 
 class PaymentConfirmIn(BaseModel):
     booking_id: str
@@ -495,7 +508,19 @@ async def confirm_payment(data: PaymentConfirmIn, user: dict = Depends(get_curre
             "paid_at": to_iso(now_utc()),
         }},
     )
-    return await db.bookings.find_one({"id": data.booking_id}, {"_id": 0})
+    updated = await db.bookings.find_one({"id": data.booking_id}, {"_id": 0})
+    # 🔔 Push notification — booking confirmation
+    try:
+        tokens = await db.push_tokens.find({"user_id": user["id"]}, {"_id": 0}).to_list(20)
+        fire_and_forget_push(
+            [t["token"] for t in tokens],
+            title="🙏 Booking Confirmed",
+            body=f"Your {updated.get('pooja_name','pooja')} booking is confirmed. ₹{updated.get('amount',0)}",
+            data={"type": "booking_confirmation", "bookingId": data.booking_id, "url": "/bookings"},
+        )
+    except Exception as e:
+        logger.warning("push (booking) failed: %s", e)
+    return updated
 
 @api.get("/bookings/mine")
 async def my_bookings(user: dict = Depends(get_current_user)):
@@ -552,12 +577,38 @@ async def get_live_stream(stream_id: str, user: dict = Depends(get_current_user)
 async def create_live_stream(data: LiveStreamIn, user: dict = Depends(require_admin)):
     s = {"id": str(uuid.uuid4()), **data.dict(), "created_at": to_iso(now_utc())}
     await db.live_streams.insert_one(dict(s))
+    # 🔔 Push notification — live stream started (only if is_live)
+    if s.get("is_live"):
+        try:
+            tokens = await db.push_tokens.find({}, {"_id": 0}).to_list(2000)
+            fire_and_forget_push(
+                [t["token"] for t in tokens],
+                title=f"🔴 LIVE — {s.get('title','Live Darshan')}",
+                body=s.get("description") or "A live stream has started. Tap to watch.",
+                data={"type": "live_stream_started", "streamId": s["id"], "url": f"/live-stream/{s['id']}"},
+            )
+        except Exception as e:
+            logger.warning("push (livestream) failed: %s", e)
     return s
 
 @api.put("/live-streams/{stream_id}")
 async def update_live_stream(stream_id: str, data: LiveStreamIn, user: dict = Depends(require_admin)):
+    prev = await db.live_streams.find_one({"id": stream_id}, {"_id": 0}) or {}
     await db.live_streams.update_one({"id": stream_id}, {"$set": data.dict()})
-    return await db.live_streams.find_one({"id": stream_id}, {"_id": 0})
+    updated = await db.live_streams.find_one({"id": stream_id}, {"_id": 0})
+    # 🔔 If it just went live, notify all devotees
+    if updated and updated.get("is_live") and not prev.get("is_live"):
+        try:
+            tokens = await db.push_tokens.find({}, {"_id": 0}).to_list(2000)
+            fire_and_forget_push(
+                [t["token"] for t in tokens],
+                title=f"🔴 LIVE — {updated.get('title','Live Darshan')}",
+                body=updated.get("description") or "A live stream just went live.",
+                data={"type": "live_stream_started", "streamId": stream_id, "url": f"/live-stream/{stream_id}"},
+            )
+        except Exception as e:
+            logger.warning("push (livestream update) failed: %s", e)
+    return updated
 
 @api.delete("/live-streams/{stream_id}")
 async def delete_live_stream(stream_id: str, user: dict = Depends(require_admin)):
@@ -594,6 +645,45 @@ async def set_user_role(user_id: str, role: str, user: dict = Depends(require_su
         raise HTTPException(400, "Cannot change super admin role")
     await db.users.update_one({"id": user_id}, {"$set": {"role": role}})
     return {"ok": True, "role": role}
+
+# ----------------------------- Push Tokens -----------------------------------
+@api.post("/users/push-token")
+async def register_push_token(data: PushTokenIn, user: dict = Depends(get_current_user)):
+    """Register or refresh an Expo push token for the current user."""
+    token = (data.token or "").strip()
+    if not token:
+        raise HTTPException(400, "token required")
+    doc = {
+        "user_id": user["id"],
+        "token": token,
+        "platform": data.platform or "expo",
+        "updated_at": to_iso(now_utc()),
+    }
+    await db.push_tokens.update_one(
+        {"token": token},
+        {"$set": doc, "$setOnInsert": {"created_at": to_iso(now_utc())}},
+        upsert=True,
+    )
+    return {"ok": True}
+
+@api.delete("/users/push-token")
+async def delete_push_token(data: PushTokenDeleteIn, user: dict = Depends(get_current_user)):
+    await db.push_tokens.delete_one({"token": data.token, "user_id": user["id"]})
+    return {"ok": True}
+
+@api.post("/users/push-test")
+async def push_test(data: TestPushIn, user: dict = Depends(get_current_user)):
+    """Send a test notification to the caller's registered devices."""
+    tokens = await db.push_tokens.find({"user_id": user["id"]}, {"_id": 0}).to_list(20)
+    if not tokens:
+        return {"ok": False, "sent": 0, "reason": "no tokens registered"}
+    result = await send_expo_push(
+        [t["token"] for t in tokens],
+        title=data.title or "🙏 Test Notification",
+        body=data.body or "If you can read this, push is working.",
+        data={"type": "test", "url": "/(tabs)/profile"},
+    )
+    return {"ok": True, **result}
 
 # ----------------------------- Admin Stats -----------------------------------
 @api.get("/admin/stats")

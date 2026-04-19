@@ -4,6 +4,7 @@ import {
   Modal, Alert, ScrollView, KeyboardAvoidingView, Platform, Image,
 } from 'react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
+import { useSafeBack } from '../../src/hooks/useSafeBack';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -15,6 +16,7 @@ const EMPTY = { name: '', deity: '', location: '', description: '', logo: '', ba
 
 export default function ManageTemples() {
   const router = useRouter();
+  const safeBack = useSafeBack();
   const { user } = useAuth();
   const [items, setItems] = useState<any[]>([]);
   const [modal, setModal] = useState(false);
@@ -88,7 +90,7 @@ export default function ManageTemples() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.bg }} edges={['top']}>
       <LinearGradient colors={['#8B1515', '#630B0B']} style={styles.header}>
-        <TouchableOpacity testID="tmg-back" onPress={() => router.back()} style={styles.back}>
+        <TouchableOpacity testID="tmg-back" onPress={() => safeBack('/admin')} style={styles.back}>
           <Ionicons name="chevron-back" size={24} color="#fff" />
         </TouchableOpacity>
         <Text style={styles.title}>Manage Temples</Text>
@@ -128,11 +130,11 @@ export default function ManageTemples() {
         <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.bg }}>
           <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
             <View style={styles.mhead}>
-              <TouchableOpacity onPress={() => setModal(false)}>
+              <TouchableOpacity testID="tmg-modal-close" onPress={() => setModal(false)} style={styles.mcloseBtn} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
                 <Ionicons name="close" size={26} color={theme.colors.text} />
               </TouchableOpacity>
               <Text style={styles.mtitle}>{editing ? 'Edit Temple' : 'New Temple'}</Text>
-              <TouchableOpacity testID="tmg-save-btn" onPress={save}>
+              <TouchableOpacity testID="tmg-save-btn" onPress={save} style={styles.mcloseBtn} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
                 <Text style={styles.msave}>Save</Text>
               </TouchableOpacity>
             </View>
@@ -182,6 +184,7 @@ const styles = StyleSheet.create({
   actDel: { backgroundColor: '#FFEBEE', padding: 6, borderRadius: 8 },
   empty: { textAlign: 'center', color: theme.colors.textMuted, marginTop: 40 },
   mhead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 16, borderBottomWidth: 1, borderBottomColor: theme.colors.border },
+  mcloseBtn: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   mtitle: { fontSize: 17, fontWeight: '700', color: theme.colors.text },
   msave: { color: theme.colors.primary, fontWeight: '700', fontSize: 15 },
   flabel: { fontSize: 11, fontWeight: '800', color: theme.colors.textMuted, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 4 },

@@ -1,6 +1,12 @@
-import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState, ReactNode } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Platform } from 'react-native';
 import { api } from '../services/api';
+import {
+  registerForPushNotificationsAsync,
+  savePushTokenOnBackend,
+  removePushTokenFromBackend,
+} from '../services/notifications';
 
 export type User = {
   id: string;
@@ -28,6 +34,17 @@ const Ctx = createContext<AuthCtx>({} as any);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const pushTokenRef = useRef<string | null>(null);
+
+  const registerPushForUser = async () => {
+    try {
+      const token = await registerForPushNotificationsAsync();
+      if (token) {
+        pushTokenRef.current = token;
+        await savePushTokenOnBackend(token, Platform.OS);
+      }
+    } catch {}
+  };
 
   const loadMe = async () => {
     try {
@@ -38,6 +55,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       const { data } = await api.get('/auth/me');
       setUser(data);
+      // Register for push after restoring session
+      registerPushForUser();
     } catch {
       await AsyncStorage.removeItem('auth_token');
       setUser(null);
@@ -53,9 +72,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const setSession = async (token: string, u: User) => {
     await AsyncStorage.setItem('auth_token', token);
     setUser(u);
+    // Register push token right after login
+    registerPushForUser();
   };
 
   const logout = async () => {
+    // Best effort: remove push token from backend
+    if (pushTokenRef.current) {
+      await removePushTokenFromBackend(pushTokenRef.current);
+      pushTokenRef.current = null;
+    }
     await AsyncStorage.removeItem('auth_token');
     setUser(null);
   };

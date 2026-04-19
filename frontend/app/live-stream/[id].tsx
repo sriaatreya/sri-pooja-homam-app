@@ -3,6 +3,7 @@ import {
   View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Alert, Image, Dimensions, Platform,
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
+import { useSafeBack } from '../../src/hooks/useSafeBack';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -15,6 +16,7 @@ const { width } = Dimensions.get('window');
 export default function LiveStream() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const safeBack = useSafeBack();
   const videoRef = useRef<Video>(null);
   const [stream, setStream] = useState<any>(null);
   const [error, setError] = useState<string | null>(null);
@@ -40,7 +42,7 @@ export default function LiveStream() {
   if (error) {
     return (
       <SafeAreaView style={styles.lockedWrap}>
-        <TouchableOpacity testID="live-back-btn" onPress={() => router.back()} style={styles.closeTop}>
+        <TouchableOpacity testID="live-back-btn" onPress={() => safeBack('/(tabs)/live')} style={styles.closeTop} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
           <Ionicons name="close" size={28} color="#fff" />
         </TouchableOpacity>
         <View style={styles.lockedCard}>
@@ -79,7 +81,7 @@ export default function LiveStream() {
       <LinearGradient colors={['transparent', 'rgba(0,0,0,0.85)']} style={styles.botGrad} />
 
       <SafeAreaView style={styles.topOverlay} edges={['top']}>
-        <TouchableOpacity testID="live-back-btn-top" onPress={() => router.back()} style={styles.closeTop}>
+        <TouchableOpacity testID="live-back-btn-top" onPress={() => safeBack('/(tabs)/live')} style={styles.closeTop} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
           <Ionicons name="close" size={24} color="#fff" />
         </TouchableOpacity>
         <View style={styles.liveBadge}>
