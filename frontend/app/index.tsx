@@ -1,30 +1,49 @@
-import { Text, View, StyleSheet, Image } from "react-native";
-
-const EXPO_PUBLIC_BACKEND_URL = process.env.EXPO_PUBLIC_BACKEND_URL;
+import { useEffect } from 'react';
+import { View, Text, StyleSheet, ActivityIndicator, Image } from 'react-native';
+import { useRouter } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useAuth } from '../src/context/AuthContext';
+import { theme } from '../src/constants/theme';
 
 export default function Index() {
-  console.log(EXPO_PUBLIC_BACKEND_URL, "EXPO_PUBLIC_BACKEND_URL");
+  const { user, loading } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (loading) return;
+    const t = setTimeout(() => {
+      if (user) router.replace('/(tabs)');
+      else router.replace('/(auth)/login');
+    }, 900);
+    return () => clearTimeout(t);
+  }, [loading, user]);
 
   return (
-    <View style={styles.container}>
-      <Image
-        source={require("../assets/images/app-image.png")}
-        style={styles.image}
-      />
-    </View>
+    <LinearGradient colors={['#8B1515', '#630B0B', '#2D1B19']} style={styles.container}>
+      <View style={styles.logoWrap} testID="splash-logo">
+        <Image
+          source={{ uri: 'https://customer-assets.emergentagent.com/job_b0141e00-f9d8-4059-b422-fba7b85e3940/artifacts/nif292rq_sri.png' }}
+          style={styles.logo}
+        />
+      </View>
+      <Text style={styles.brand}>శ్రీ పూజా హోమం</Text>
+      <Text style={styles.tagline}>Sri Pooja Homam</Text>
+      <Text style={styles.sub}>Divine devotion at your fingertips</Text>
+      <ActivityIndicator size="small" color={theme.colors.secondary} style={{ marginTop: 40 }} />
+    </LinearGradient>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#0c0c0c",
-    alignItems: "center",
-    justifyContent: "center",
+  container: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
+  logoWrap: {
+    width: 160, height: 160, borderRadius: 28, overflow: 'hidden',
+    borderWidth: 2, borderColor: theme.colors.secondary,
+    shadowColor: theme.colors.secondary, shadowOpacity: 0.6, shadowRadius: 20, shadowOffset: { width: 0, height: 0 },
+    marginBottom: 24,
   },
-  image: {
-    width: "100%",
-    height: "100%",
-    resizeMode: "contain",
-  },
+  logo: { width: '100%', height: '100%' },
+  brand: { fontSize: 32, fontWeight: '700', color: theme.colors.secondary, letterSpacing: 1 },
+  tagline: { fontSize: 18, color: '#FDFBF7', marginTop: 8, letterSpacing: 4, textTransform: 'uppercase' },
+  sub: { fontSize: 13, color: 'rgba(253,251,247,0.6)', marginTop: 12, fontStyle: 'italic' },
 });
