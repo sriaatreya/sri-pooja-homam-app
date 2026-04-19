@@ -1,7 +1,7 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, Image, TouchableOpacity,
-  RefreshControl, FlatList, Dimensions,
+  RefreshControl, FlatList, Dimensions, NativeSyntheticEvent, NativeScrollEvent,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -20,6 +20,26 @@ export default function Home() {
   const [poojas, setPoojas] = useState<any[]>([]);
   const [live, setLive] = useState<any[]>([]);
   const [refreshing, setRefreshing] = useState(false);
+  const [liveIdx, setLiveIdx] = useState(0);
+  const liveRef = useRef<FlatList>(null);
+
+  // Auto-scroll live carousel every 4s
+  useEffect(() => {
+    if (live.length <= 1) return;
+    const t = setInterval(() => {
+      setLiveIdx((prev) => {
+        const next = (prev + 1) % live.length;
+        liveRef.current?.scrollToIndex({ index: next, animated: true });
+        return next;
+      });
+    }, 4000);
+    return () => clearInterval(t);
+  }, [live.length]);
+
+  const onLiveScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const i = Math.round(e.nativeEvent.contentOffset.x / (width - 40));
+    if (i !== liveIdx) setLiveIdx(i);
+  };
 
   const load = useCallback(async () => {
     try {
@@ -66,24 +86,55 @@ export default function Home() {
           <Text style={styles.brandSm}>శ్రీ పూజా హోమం</Text>
         </LinearGradient>
 
-        {/* Live now banner */}
+        {/* Live Now carousel - one-by-one scroll */}
         {live.length > 0 && (
-          <TouchableOpacity
-            testID="home-live-banner"
-            activeOpacity={0.85}
-            onPress={() => router.push(`/live-stream/${live[0].id}`)}
-            style={styles.liveBanner}
-          >
-            <Image source={{ uri: 'https://images.pexels.com/photos/30679068/pexels-photo-30679068.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940' }} style={styles.liveBannerImg} />
-            <LinearGradient colors={['transparent', 'rgba(0,0,0,0.85)']} style={styles.liveOverlay}>
-              <View style={styles.liveBadge}>
-                <View style={styles.liveDot} />
-                <Text style={styles.liveBadgeText}>LIVE NOW</Text>
+          <View style={styles.liveWrap}>
+            <FlatList
+              ref={liveRef}
+              data={live}
+              horizontal
+              pagingEnabled
+              showsHorizontalScrollIndicator={false}
+              onScroll={onLiveScroll}
+              scrollEventThrottle={16}
+              snapToInterval={width - 40}
+              decelerationRate="fast"
+              keyExtractor={(i) => i.id}
+              contentContainerStyle={{ paddingHorizontal: 20 }}
+              ItemSeparatorComponent={() => <View style={{ width: 0 }} />}
+              renderItem={({ item }) => (
+                <TouchableOpacity
+                  testID={`home-live-${item.id}`}
+                  activeOpacity={0.9}
+                  onPress={() => router.push(`/live-stream/${item.id}`)}
+                  style={[styles.liveBanner, { width: width - 40, marginHorizontal: 0 }]}
+                >
+                  <Image
+                    source={{ uri: 'https://images.pexels.com/photos/30679068/pexels-photo-30679068.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940' }}
+                    style={styles.liveBannerImg}
+                  />
+                  <LinearGradient colors={['transparent', 'rgba(0,0,0,0.85)']} style={styles.liveOverlay}>
+                    <View style={styles.liveBadge}>
+                      <View style={styles.liveDot} />
+                      <Text style={styles.liveBadgeText}>LIVE NOW</Text>
+                    </View>
+                    <Text style={styles.liveTitle} numberOfLines={1}>{item.title}</Text>
+                    <Text style={styles.liveSub}>Tap to watch sacred rituals live →</Text>
+                  </LinearGradient>
+                </TouchableOpacity>
+              )}
+            />
+            {live.length > 1 && (
+              <View style={styles.dots}>
+                {live.map((_, i) => (
+                  <View
+                    key={i}
+                    style={[styles.dot, i === liveIdx && styles.dotActive]}
+                  />
+                ))}
               </View>
-              <Text style={styles.liveTitle}>{live[0].title}</Text>
-              <Text style={styles.liveSub}>Tap to watch sacred rituals live →</Text>
-            </LinearGradient>
-          </TouchableOpacity>
+            )}
+          </View>
         )}
 
         {/* Categories */}
@@ -211,7 +262,8 @@ const styles: any = StyleSheet.create({
   },
   avatarText: { color: theme.colors.primary, fontWeight: '800', fontSize: 18 },
 
-  liveBanner: { marginHorizontal: 20, marginTop: 18, height: 160, borderRadius: 20, overflow: 'hidden' },
+  liveWrap: { marginTop: 18 },
+  liveBanner: { height: 180, borderRadius: 20, overflow: 'hidden' },
   liveBannerImg: { width: '100%', height: '100%' },
   liveOverlay: { ...StyleSheet.absoluteFillObject, padding: 16, justifyContent: 'flex-end' },
   liveBadge: {
@@ -222,6 +274,9 @@ const styles: any = StyleSheet.create({
   liveBadgeText: { color: '#fff', fontSize: 11, fontWeight: '800', letterSpacing: 1 },
   liveTitle: { color: '#fff', fontSize: 20, fontWeight: '700' },
   liveSub: { color: theme.colors.secondary, fontSize: 13, marginTop: 2 },
+  dots: { flexDirection: 'row', justifyContent: 'center', gap: 6, marginTop: 10 },
+  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: theme.colors.border },
+  dotActive: { width: 20, backgroundColor: theme.colors.primary },
 
   section: { marginTop: 24 },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, marginBottom: 12 },
