@@ -179,6 +179,16 @@ class TestPushIn(BaseModel):
     title: Optional[str] = "🙏 Test Notification"
     body: Optional[str] = "If you can read this, push is working."
 
+class ProfilePhotoIn(BaseModel):
+    photo: str  # base64 data URL (data:image/jpeg;base64,...) or plain base64
+
+class ProfileUpdateIn(BaseModel):
+    full_name: Optional[str] = None
+    email: Optional[str] = None
+    address: Optional[str] = None
+    city: Optional[str] = None
+    pincode: Optional[str] = None
+
 class PaymentConfirmIn(BaseModel):
     booking_id: str
     razorpay_payment_id: Optional[str] = None
@@ -390,6 +400,35 @@ async def login(data: LoginIn):
 @api.get("/auth/me")
 async def me(user: dict = Depends(get_current_user)):
     return user
+
+@api.put("/users/me/photo")
+async def update_profile_photo(data: ProfilePhotoIn, user: dict = Depends(get_current_user)):
+    photo = (data.photo or "").strip()
+    # Accept data URL or plain base64; always store a data URL
+    if not photo:
+        raise HTTPException(400, "photo required")
+    if not photo.startswith("data:"):
+        photo = f"data:image/jpeg;base64,{photo}"
+    # Size guard: reject > 2MB encoded
+    if len(photo) > 2_800_000:
+        raise HTTPException(413, "Photo too large (max ~2MB). Please pick a smaller image.")
+    await db.users.update_one({"id": user["id"]}, {"$set": {"photo_url": photo}})
+    updated = await db.users.find_one({"id": user["id"]}, {"_id": 0, "password_hash": 0})
+    return updated
+
+@api.delete("/users/me/photo")
+async def delete_profile_photo(user: dict = Depends(get_current_user)):
+    await db.users.update_one({"id": user["id"]}, {"$unset": {"photo_url": ""}})
+    return {"ok": True}
+
+@api.put("/users/me")
+async def update_profile(data: ProfileUpdateIn, user: dict = Depends(get_current_user)):
+    fields = {k: v for k, v in data.dict().items() if v is not None and v != ""}
+    if not fields:
+        raise HTTPException(400, "No fields to update")
+    await db.users.update_one({"id": user["id"]}, {"$set": fields})
+    updated = await db.users.find_one({"id": user["id"]}, {"_id": 0, "password_hash": 0})
+    return updated
 
 # ----------------------------- Temples ---------------------------------------
 @api.get("/temples")

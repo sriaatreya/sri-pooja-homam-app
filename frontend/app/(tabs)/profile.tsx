@@ -1,16 +1,22 @@
+import { useState } from 'react';
 import {
-  View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, Image,
+  View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, Image, ActivityIndicator,
+  Modal, Pressable, Platform,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import * as ImagePicker from 'expo-image-picker';
 import { useAuth } from '../../src/context/AuthContext';
+import { api, apiError } from '../../src/services/api';
 import { theme } from '../../src/constants/theme';
 
 export default function Profile() {
   const router = useRouter();
-  const { user, logout } = useAuth();
+  const { user, logout, setUser } = useAuth();
+  const [uploading, setUploading] = useState(false);
+  const [showPicker, setShowPicker] = useState(false);
 
   const doLogout = () => {
     Alert.alert('Sign Out', 'Are you sure?', [
@@ -25,15 +31,107 @@ export default function Profile() {
     ]);
   };
 
+  const pickFromLibrary = async () => {
+    setShowPicker(false);
+    try {
+      const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!perm.granted) {
+        Alert.alert('Permission needed', 'Please allow photo library access.');
+        return;
+      }
+      const res = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.6,
+        base64: true,
+      });
+      if (!res.canceled && res.assets?.[0]?.base64) {
+        await uploadPhoto(res.assets[0].base64);
+      }
+    } catch (e) {
+      Alert.alert('Error', apiError(e));
+    }
+  };
+
+  const takePhoto = async () => {
+    setShowPicker(false);
+    try {
+      const perm = await ImagePicker.requestCameraPermissionsAsync();
+      if (!perm.granted) {
+        Alert.alert('Permission needed', 'Please allow camera access.');
+        return;
+      }
+      const res = await ImagePicker.launchCameraAsync({
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.6,
+        base64: true,
+      });
+      if (!res.canceled && res.assets?.[0]?.base64) {
+        await uploadPhoto(res.assets[0].base64);
+      }
+    } catch (e) {
+      Alert.alert('Error', apiError(e));
+    }
+  };
+
+  const uploadPhoto = async (base64: string) => {
+    try {
+      setUploading(true);
+      const photo = `data:image/jpeg;base64,${base64}`;
+      const { data } = await api.put('/users/me/photo', { photo });
+      setUser(data);
+    } catch (e: any) {
+      Alert.alert('Upload failed', apiError(e));
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const removePhoto = async () => {
+    setShowPicker(false);
+    try {
+      setUploading(true);
+      await api.delete('/users/me/photo');
+      if (user) setUser({ ...user, photo_url: null });
+    } catch (e) {
+      Alert.alert('Error', apiError(e));
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const isAdmin = user?.role === 'super_admin' || user?.role === 'admin';
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
         <LinearGradient colors={['#8B1515', '#630B0B']} style={styles.header}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{(user?.full_name || 'D').charAt(0).toUpperCase()}</Text>
-          </View>
+          <TouchableOpacity
+            testID="profile-avatar-btn"
+            activeOpacity={0.8}
+            onPress={() => setShowPicker(true)}
+            style={styles.avatarWrap}
+            disabled={uploading}
+          >
+            {user?.photo_url ? (
+              <Image source={{ uri: user.photo_url }} style={styles.avatarImg} />
+            ) : (
+              <View style={styles.avatar}>
+                <Text style={styles.avatarText}>{(user?.full_name || 'D').charAt(0).toUpperCase()}</Text>
+              </View>
+            )}
+            {uploading ? (
+              <View style={styles.editBadgeLoading}>
+                <ActivityIndicator size="small" color="#fff" />
+              </View>
+            ) : (
+              <View style={styles.editBadge}>
+                <Ionicons name="camera" size={16} color="#8B1515" />
+              </View>
+            )}
+          </TouchableOpacity>
           <Text style={styles.name}>{user?.full_name}</Text>
           <Text style={styles.mobile}>+91 {user?.mobile}</Text>
           <View style={styles.roleBadge}>
@@ -72,6 +170,7 @@ export default function Profile() {
           <MenuItem icon="receipt-outline" label="My Bookings" onPress={() => router.push('/(tabs)/bookings')} testID="profile-bookings-btn" />
           <MenuItem icon="business-outline" label="Browse Temples" onPress={() => router.push('/(tabs)/temples')} testID="profile-temples-btn" />
           <MenuItem icon="radio-outline" label="Live Streams" onPress={() => router.push('/(tabs)/live')} testID="profile-live-btn" />
+          <MenuItem icon="calendar-outline" label="Panchangam Calendar" onPress={() => router.push('/(tabs)/calendar')} testID="profile-calendar-btn" />
           <MenuItem icon="help-circle-outline" label="Help & Support" onPress={() => Alert.alert('Support', 'Coming soon')} testID="profile-help-btn" />
         </View>
 
@@ -82,6 +181,35 @@ export default function Profile() {
 
         <Text style={styles.footer}>🙏 Sri Pooja Homam v1.0</Text>
       </ScrollView>
+
+      {/* Photo picker bottom sheet */}
+      <Modal visible={showPicker} transparent animationType="slide" onRequestClose={() => setShowPicker(false)}>
+        <Pressable style={styles.backdrop} onPress={() => setShowPicker(false)}>
+          <Pressable style={styles.sheet} onPress={() => {}}>
+            <View style={styles.sheetHandle} />
+            <Text style={styles.sheetTitle}>Profile Photo</Text>
+            {Platform.OS !== 'web' && (
+              <TouchableOpacity style={styles.sheetBtn} onPress={takePhoto}>
+                <Ionicons name="camera-outline" size={22} color={theme.colors.primary} />
+                <Text style={styles.sheetBtnText}>Take Photo</Text>
+              </TouchableOpacity>
+            )}
+            <TouchableOpacity style={styles.sheetBtn} onPress={pickFromLibrary} testID="profile-photo-library">
+              <Ionicons name="image-outline" size={22} color={theme.colors.primary} />
+              <Text style={styles.sheetBtnText}>Choose from Library</Text>
+            </TouchableOpacity>
+            {user?.photo_url && (
+              <TouchableOpacity style={[styles.sheetBtn, styles.sheetBtnDanger]} onPress={removePhoto} testID="profile-photo-remove">
+                <Ionicons name="trash-outline" size={22} color={theme.colors.danger} />
+                <Text style={[styles.sheetBtnText, { color: theme.colors.danger }]}>Remove Photo</Text>
+              </TouchableOpacity>
+            )}
+            <TouchableOpacity style={styles.sheetCancel} onPress={() => setShowPicker(false)}>
+              <Text style={styles.sheetCancelText}>Cancel</Text>
+            </TouchableOpacity>
+          </Pressable>
+        </Pressable>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -114,13 +242,32 @@ const styles = StyleSheet.create({
     alignItems: 'center', paddingTop: 20, paddingBottom: 30,
     borderBottomLeftRadius: 30, borderBottomRightRadius: 30,
   },
+  avatarWrap: { position: 'relative' },
   avatar: {
-    width: 84, height: 84, borderRadius: 42,
+    width: 96, height: 96, borderRadius: 48,
     backgroundColor: theme.colors.secondary,
     alignItems: 'center', justifyContent: 'center',
     borderWidth: 3, borderColor: '#fff',
   },
-  avatarText: { color: theme.colors.primary, fontSize: 36, fontWeight: '800' },
+  avatarImg: {
+    width: 96, height: 96, borderRadius: 48,
+    borderWidth: 3, borderColor: '#fff', backgroundColor: '#eee',
+  },
+  avatarText: { color: theme.colors.primary, fontSize: 40, fontWeight: '800' },
+  editBadge: {
+    position: 'absolute', bottom: 0, right: 0,
+    width: 32, height: 32, borderRadius: 16,
+    backgroundColor: theme.colors.secondary,
+    alignItems: 'center', justifyContent: 'center',
+    borderWidth: 2, borderColor: '#fff',
+  },
+  editBadgeLoading: {
+    position: 'absolute', bottom: 0, right: 0,
+    width: 32, height: 32, borderRadius: 16,
+    backgroundColor: theme.colors.primary,
+    alignItems: 'center', justifyContent: 'center',
+    borderWidth: 2, borderColor: '#fff',
+  },
   name: { color: '#fff', fontSize: 22, fontWeight: '700', marginTop: 12 },
   mobile: { color: 'rgba(255,255,255,0.75)', fontSize: 13, marginTop: 2 },
   roleBadge: {
@@ -162,4 +309,18 @@ const styles = StyleSheet.create({
   logoutText: { color: theme.colors.danger, fontWeight: '700', fontSize: 14 },
 
   footer: { textAlign: 'center', marginTop: 30, color: theme.colors.textMuted, fontSize: 12 },
+
+  // Photo picker sheet
+  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
+  sheet: { backgroundColor: '#fff', borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingBottom: 20, paddingHorizontal: 16, paddingTop: 10 },
+  sheetHandle: { width: 40, height: 4, backgroundColor: '#ddd', alignSelf: 'center', borderRadius: 2, marginBottom: 12 },
+  sheetTitle: { fontSize: 16, fontWeight: '700', color: theme.colors.text, marginBottom: 12, textAlign: 'center' },
+  sheetBtn: {
+    flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 16, paddingHorizontal: 14,
+    borderRadius: 12, borderWidth: 1, borderColor: theme.colors.border, marginBottom: 8,
+  },
+  sheetBtnDanger: { borderColor: '#FFCDD2', backgroundColor: '#FFEBEE' },
+  sheetBtnText: { fontSize: 15, fontWeight: '600', color: theme.colors.text },
+  sheetCancel: { marginTop: 6, paddingVertical: 12, alignItems: 'center' },
+  sheetCancelText: { color: theme.colors.primary, fontWeight: '700', fontSize: 15 },
 });

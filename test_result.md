@@ -129,6 +129,18 @@ frontend:
           agent: "main"
           comment: "Added expo-notifications + expo-device. Registers token after login, saves via POST /api/users/push-token. Handles tap response in _layout. No-op on web (cannot be tested via playwright). Needs physical-device testing in Expo Go."
 
+  - task: "Profile photo upload (avatar)"
+    implemented: true
+    working: true
+    file: "backend/server.py, frontend/app/(tabs)/profile.tsx, frontend/src/context/AuthContext.tsx"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+        - working: true
+          agent: "main"
+          comment: "Backend: PUT /api/users/me/photo (base64 data URL, 2MB size cap), DELETE /api/users/me/photo, PUT /api/users/me (partial profile update). Verified via curl — upload returns photo_url, /me returns it, delete clears it, 401 without auth. Frontend: tappable 96px avatar with gold camera badge → bottom-sheet offering Take Photo / Choose from Library / Remove Photo. Uses expo-image-picker with 1:1 aspect crop + 0.6 quality. AuthContext now exposes setUser() so uploads reflect instantly without refetching. Web-only: Take Photo hidden on web."
+
   - task: "Calendar tab with 8-language Panchangam (2026)"
     implemented: true
     working: true

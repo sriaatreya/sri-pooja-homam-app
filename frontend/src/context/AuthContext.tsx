@@ -19,6 +19,7 @@ export type User = {
   role: 'super_admin' | 'admin' | 'devotee';
   is_active: boolean;
   verified: boolean;
+  photo_url?: string | null;
 };
 
 type AuthCtx = {
@@ -27,6 +28,7 @@ type AuthCtx = {
   setSession: (token: string, user: User) => Promise<void>;
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
+  setUser: (u: User) => void;
 };
 
 const Ctx = createContext<AuthCtx>({} as any);
@@ -87,7 +89,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <Ctx.Provider value={{ user, loading, setSession, logout, refresh: loadMe }}>
+    <Ctx.Provider value={{ user, loading, setSession, logout, refresh: loadMe, setUser }}>
       {children}
     </Ctx.Provider>
   );
