@@ -129,6 +129,30 @@ frontend:
           agent: "main"
           comment: "Added expo-notifications + expo-device. Registers token after login, saves via POST /api/users/push-token. Handles tap response in _layout. No-op on web (cannot be tested via playwright). Needs physical-device testing in Expo Go."
 
+  - task: "Calendar tab with 8-language Panchangam (2026)"
+    implemented: true
+    working: true
+    file: "frontend/app/(tabs)/calendar.tsx, frontend/src/data/panchang2026.json, frontend/src/i18n/panchang.ts, frontend/app/(tabs)/_layout.tsx"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "main"
+          comment: "New Calendar bottom tab (6-tab layout). Month grid view for all 12 months of 2026 with tithi-based markers (ekadashi dot, purnima ring, amavasya black dot), festival days highlighted in red. Tap any date → full detail modal (Samvatsara, Masam, Paksha, Ritu, Ayanam, Festivals, Vratam, Tithi, Nakshatra, approx Sunrise/Sunset). Language picker bottom-sheet supports Telugu, English, Hindi, Tamil, Kannada, Malayalam, Bengali, Marathi. Data is fully pre-computed JSON (365 days, ~84KB) using mean-longitude formula for tithi/nakshatra + hardcoded 35+ major festival dates. Screenshots verified Telugu/Hindi/English rendering + day-detail modal."
+
+  - task: "Pooja icon fix on Home tab"
+    implemented: true
+    working: true
+    file: "frontend/app/(tabs)/index.tsx"
+    stuck_count: 0
+    priority: "low"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "main"
+          comment: "Replaced low-quality 'flower' Ionicon with 'rose' which renders as a cleaner lotus-bud shape on the Home category card. Verified via screenshot."
+
 backend:
   - task: "Auth login + seeded super admin (/api/auth/login)"
     implemented: true

@@ -149,7 +149,7 @@ export default function Home() {
               onPress={() => router.push('/(tabs)/temples')}
             />
             <CategoryCard
-              icon="flower"
+              icon="rose"
               title="Pooja"
               subtitle="Daily sevas"
               color="#8B1515"
