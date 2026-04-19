@@ -1,0 +1,154 @@
+{
+  "theme": "light",
+  "archetype": "5 (Jewel & Luxury) - Devotional/Spiritual Adaptation",
+  "brand": {
+    "name": "Sri Pooja Homam",
+    "logo_text": "శ్రీ పూజా హోమం",
+    "vibe": "Premium, divine, trustworthy, Srimandir-inspired, traditional yet modern"
+  },
+  "colors": {
+    "primary": {
+      "DEFAULT": "#8B1515",
+      "light": "#A32A2A",
+      "dark": "#630B0B",
+      "foreground": "#FFFFFF",
+      "description": "Deep Maroon/Red for auspiciousness and devotion"
+    },
+    "secondary": {
+      "DEFAULT": "#D4AF37",
+      "light": "#F2D06B",
+      "dark": "#AA8721",
+      "foreground": "#2D1B19",
+      "description": "Gold/Saffron metallic feel for premium divine elements"
+    },
+    "accent": {
+      "DEFAULT": "#FF9933",
+      "foreground": "#FFFFFF",
+      "description": "Saffron orange for interactive highlights"
+    },
+    "background": {
+      "DEFAULT": "#FDFBF7",
+      "paper": "#FFFFFF",
+      "dark": "#2D1B19",
+      "overlay": "rgba(45, 27, 25, 0.6)",
+      "description": "Cream/Off-white background for purity and legibility"
+    },
+    "text": {
+      "primary": "#2D1B19",
+      "secondary": "#5C4033",
+      "muted": "#8A736C"
+    },
+    "border": {
+      "DEFAULT": "#E8D8D0",
+      "focus": "#D4AF37"
+    }
+  },
+  "typography": {
+    "fonts": {
+      "heading": "Playfair Display, serif",
+      "body": "Manrope, sans-serif",
+      "accent": "Cormorant Garamond, serif"
+    },
+    "sizes": {
+      "h1": "text-4xl sm:text-5xl tracking-tight leading-none",
+      "h2": "text-2xl sm:text-3xl tracking-tight",
+      "h3": "text-xl sm:text-2xl",
+      "h4": "text-lg sm:text-xl font-medium",
+      "body": "text-base leading-relaxed",
+      "small": "text-sm",
+      "overline": "text-xs uppercase tracking-[0.2em] font-bold text-[#D4AF37]"
+    }
+  },
+  "spacing_and_layout": {
+    "philosophy": "Generous Spacing, Mobile-First App Feel",
+    "container_padding": "p-4 sm:p-6",
+    "section_gap": "gap-8 sm:gap-12",
+    "card_padding": "p-4 sm:p-5",
+    "border_radius": {
+      "sm": "rounded-md",
+      "md": "rounded-xl",
+      "lg": "rounded-2xl",
+      "full": "rounded-full"
+    },
+    "shadows": {
+      "sm": "shadow-[0_2px_10px_rgba(139,21,21,0.05)]",
+      "md": "shadow-[0_4px_20px_rgba(139,21,21,0.08)]",
+      "glow": "shadow-[0_0_15px_rgba(212,175,55,0.4)]"
+    }
+  },
+  "components": {
+    "buttons": {
+      "primary": "bg-[#8B1515] text-white hover:bg-[#A32A2A] rounded-full px-6 py-3 font-medium transition-all shadow-sm active:scale-95",
+      "secondary": "bg-[#FDFBF7] text-[#8B1515] border border-[#8B1515] hover:bg-red-50 rounded-full px-6 py-3 font-medium transition-all active:scale-95",
+      "accent": "bg-gradient-to-r from-[#D4AF37] to-[#AA8721] text-white hover:opacity-90 rounded-full px-6 py-3 font-bold transition-all shadow-glow active:scale-95"
+    },
+    "cards": {
+      "default": "bg-white rounded-2xl border border-[#E8D8D0] shadow-sm overflow-hidden",
+      "premium": "bg-gradient-to-br from-[#8B1515] to-[#630B0B] text-white rounded-2xl border border-[#D4AF37]/30 shadow-md overflow-hidden relative"
+    },
+    "inputs": {
+      "default": "bg-white border border-[#E8D8D0] rounded-xl px-4 py-3 focus:ring-2 focus:ring-[#D4AF37] focus:border-transparent outline-none transition-all w-full text-[#2D1B19]"
+    },
+    "bottom_nav": {
+      "container": "fixed bottom-0 w-full bg-white border-t border-[#E8D8D0] flex justify-around px-2 py-3 pb-safe z-50 shadow-[0_-4px_20px_rgba(0,0,0,0.05)]",
+      "item_active": "text-[#8B1515] flex flex-col items-center gap-1 font-medium",
+      "item_inactive": "text-[#8A736C] flex flex-col items-center gap-1 hover:text-[#5C4033] transition-colors"
+    },
+    "glassmorphism": {
+      "header": "backdrop-blur-xl bg-white/80 border-b border-[#E8D8D0]/50"
+    }
+  },
+  "motion": {
+    "hover": "transition-all duration-300 ease-out",
+    "page_transition": "animate-in fade-in slide-in-from-bottom-4 duration-500",
+    "card_hover": "hover:-translate-y-1 hover:shadow-md transition-all duration-300"
+  },
+  "media": {
+    "hero_banners": [
+      {
+        "url": "https://images.pexels.com/photos/36609017/pexels-photo-36609017.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "description": "Lit Hindu temple entrance at night, perfect for main featured temple banner"
+      }
+    ],
+    "temples": [
+      {
+        "url": "https://images.pexels.com/photos/36587847/pexels-photo-36587847.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "description": "Colorful Hindu temple festival, Sri Lanka, for featured temples carousel"
+      }
+    ],
+    "pooja_categories": [
+      {
+        "url": "https://images.unsplash.com/photo-1635778976124-f609898bafc2?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA2MDV8MHwxfHNlYXJjaHw0fHxwb29qYSUyMGRpeWF8ZW58MHx8fHwxNzc2NTcyMTY1fDA&ixlib=rb-4.1.0&q=85",
+        "description": "Plate with bowls and diya/candle, good for Pooja category thumbnail"
+      }
+    ],
+    "homam_categories": [
+      {
+        "url": "https://images.unsplash.com/photo-1763610650650-31a72ddc77dd?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzOTB8MHwxfHNlYXJjaHwyfHxob2x5JTIwZmlyZSUyMHJpdHVhbHxlbnwwfHx8fDE3NzY1NzIxNjV8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Man holding flaming pot, perfect for Homam category"
+      }
+    ],
+    "live_streaming": [
+      {
+        "url": "https://images.pexels.com/photos/30679068/pexels-photo-30679068.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "description": "Hindu priest performing Ganga Aarti ritual at night, great for live streaming thumbnail placeholder"
+      }
+    ]
+  },
+  "icons": {
+    "library": "lucide-react",
+    "usage": "Use stroke-width 1.5 for a premium, delicate feel. Color icons in primary (#8B1515) or secondary (#D4AF37) colors for emphasis."
+  },
+  "specific_instructions_for_main_agent": [
+    "APP STRUCTURE: Build as a mobile-first responsive web app (simulating React Native Expo UI) using React + Tailwind.",
+    "NAVIGATION: Implement a persistent Bottom Navigation Bar for Devotees (Home, Temples, Reels/Live, Bookings, Profile). Add an Admin Mode toggle in the Profile or a separate Admin layout with a Sidebar/Drawer.",
+    "TYPOGRAPHY: Strongly utilize 'Playfair Display' for main titles and temple names to evoke a Sanskrit/Telugu premium aesthetic.",
+    "BRANDING: Use 'శ్రీ పూజా హోమం' in the header/splash screen. Ensure the overall palette strictly avoids generic AI gradients (no purple/teal). Stick to Maroon, Gold, and Cream.",
+    "LIVE STREAMING: The live stream video player component MUST have a prominent watermark/logo overlay in the corner as requested by the user.",
+    "REELS/VIDEO FEED: Create a vertical scroll snap component (like TikTok/Reels) for short-form poojan videos. Overlay modern captions on the bottom-left over the video.",
+    "ADMIN PANEL: The Admin UI should follow the Swiss/High-Contrast principle for clarity. Use clean white cards, strict grids, and data tables. Forms should exist for Temple CRUD, Pooja/Homam CRUD, and Video Uploads.",
+    "POOJA BOOKING FLOW: Devotee registration (OTP mockup), Pooja selection -> Details form (Name, Address, Gotra) -> Razorpay Mockup UI -> Success Screen.",
+    "TESTING: Add 'data-testid' to all interactive elements, buttons, and form fields.",
+    "ASSETS: Strictly use the provided URLs from the 'media' object for banners, temples, poojas, and homams. Do not use generic placeholders like via.placeholder.com."
+  ]
+}
